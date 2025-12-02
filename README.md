@@ -508,7 +508,7 @@ static const struct sensor_driver_api mcp9808_api_funcs = {
 DT_INST_FOREACH_STATUS_OKAY(MCP9808_DEFINE)
 ```
 
-There is a lot going on here, so we'll discuss the code in the following subsections. 
+There is a lot going on here, so we'll discuss the code in the following subsections.
 
 > **Note**: These discussions are quite lengthy. Feel free to skip them if you just want to get a working driver.
 
