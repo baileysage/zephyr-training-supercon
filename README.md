@@ -9,8 +9,8 @@ Writing a device driver involves multiple tools, languages, and configuration fi
 📺 Check out the full [Introduction to Zephyr](https://github.com/ShawnHymel/introduction-to-zephyr) video series and repository to dive deeper into these concepts!
 
 > This workshop was tested with Zephyr RTOS v3.7.0.
-
-> **Cheat mode**: if you want to skip to the solution, go [here](https://github.com/ShawnHymel/workshop-zephyr-device-driver/tree/solution). The device driver is in *workspace/modules/mcp9808/* and the example application is in *workspace/apps/read_temp/*.
+>
+> **Cheat mode**: if you want to skip to the solution, go [check out the solution branch](https://github.com/ShawnHymel/workshop-zephyr-device-driver/tree/solution). The device driver is in *workspace/modules/mcp9808/* and the example application is in *workspace/apps/read_temp/*.
 
 ## Table of Contents
 
@@ -47,37 +47,37 @@ Writing a device driver involves multiple tools, languages, and configuration fi
 
 You should have an understanding of the following:
 
- * C programming langauge
- * Embedded development (e.g. what a GPIO pin is)
- * I<sup>2</sup>C communication
+- C programming langauge
+- Embedded development (e.g. what a GPIO pin is)
+- I2C communication
 
 I recommend the following guides to refresh your knowledge:
 
- * [C structs](https://www.programiz.com/c-programming/c-structures)
- * [C pointers](https://www.programiz.com/c-programming/c-pointers)
- * [C macros](https://www.programiz.com/c-programming/c-preprocessor-macros)
- * [GPIO example with Zephyr](https://michaelangerer.dev/zephyr/2021/12/21/zephyr-basics-gpio.html)
- * [Overview of I2C](https://learn.sparkfun.com/tutorials/i2c/all)
+- [C structs](https://www.programiz.com/c-programming/c-structures)
+- [C pointers](https://www.programiz.com/c-programming/c-pointers)
+- [C macros](https://www.programiz.com/c-programming/c-preprocessor-macros)
+- [GPIO example with Zephyr](https://michaelangerer.dev/zephyr/2021/12/21/zephyr-basics-gpio.html)
+- [Overview of I2C](https://learn.sparkfun.com/tutorials/i2c/all)
 
 The following concepts are optional but will help with your understanding of the hands-on portions of the workshop:
 
- * [Docker](https://www.digikey.com/en/maker/projects/getting-started-with-docker/aa0d4c708c274ffd975f3b427e5c0ce6)
- * [CMake](https://www.internalpointers.com/post/modern-cmake-beginner-introduction)
- * [Kconfig](https://docs.kernel.org/kbuild/kconfig-language.html)
- * [Devicetree](https://docs.nordicsemi.com/bundle/ncs-1.9.2-dev1/page/zephyr/guides/dts/intro.html)
- * [YAML](https://circleci.com/blog/what-is-yaml-a-beginner-s-guide/)
+- [Docker](https://www.digikey.com/en/maker/projects/getting-started-with-docker/aa0d4c708c274ffd975f3b427e5c0ce6)
+- [CMake](https://www.internalpointers.com/post/modern-cmake-beginner-introduction)
+- [Kconfig](https://docs.kernel.org/kbuild/kconfig-language.html)
+- [Devicetree](https://docs.nordicsemi.com/bundle/ncs-1.9.2-dev1/page/zephyr/guides/dts/intro.html)
+- [YAML](https://circleci.com/blog/what-is-yaml-a-beginner-s-guide/)
 
 ## Hardware Setup
 
 You will need the following hardware components:
 
- * [ESP32-S3-DevKit-C-1](https://www.digikey.com/en/products/detail/espressif-systems/ESP32-S3-DEVKITC-1-N32R8V/15970965)
- * [MCP9808 Temperature Sensor Board](https://www.digikey.com/en/products/detail/adafruit-industries-llc/1782/4990781)
- * [LED](https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/151051RS11000/4490012)
- * [220 Ω Resistor](https://www.digikey.com/en/products/detail/yageo/CFR-25JB-52-220R/1295?s=N4IgTCBcDa5gDARQEIGkC0A5AIiAugL5A)
- * [Jumper Wires](https://www.digikey.com/en/products/detail/adafruit-industries-llc/1957/6827090)
- * [Solderless Breadboard](https://www.digikey.com/en/products/detail/dfrobot/FIT0096/7597069)
- * [USB A to Micro B Cable](https://www.digikey.com/en/products/detail/cvilux-usa/DH-20M50055/13175849)
+- [ESP32-S3-DevKit-C-1](https://www.digikey.com/en/products/detail/espressif-systems/ESP32-S3-DEVKITC-1-N32R8V/15970965)
+- [MCP9808 Temperature Sensor Board](https://www.digikey.com/en/products/detail/adafruit-industries-llc/1782/4990781)
+- [LED](https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/151051RS11000/4490012)
+- [220 Ω Resistor](https://www.digikey.com/en/products/detail/yageo/CFR-25JB-52-220R/1295?s=N4IgTCBcDa5gDARQEIGkC0A5AIiAugL5A)
+- [Jumper Wires](https://www.digikey.com/en/products/detail/adafruit-industries-llc/1957/6827090)
+- [Solderless Breadboard](https://www.digikey.com/en/products/detail/dfrobot/FIT0096/7597069)
+- [USB A to Micro B Cable](https://www.digikey.com/en/products/detail/cvilux-usa/DH-20M50055/13175849)
 
 ✅ Connect the components as follows, and connect the ESP32 dev kit to your computer.
 
@@ -92,7 +92,7 @@ You will need the following hardware components:
 To create a unified experience for this workshop, this tutorial demonstrates everything using the [pre-made VS Code Docker image](https://github.com/ShawnHymel/vscode-env-zephyr).
 
 > **Note**: In all cases, you should mount the *workspace/* directory from this repository into the container (which we do with the `-v` argument). That gives us a place to modify/save code so that you can take it with you after the workshop.
-
+>
 > **Warning**: I recommend deleting the container after using it (hence the `--rm` argument) to keep everything clean. Any changes in the container outside of the */workspace/* directory (which we mount from the host) **will be deleted**!
 
 (Optional) If you do not want to use Docker, you are welcome to install Zephyr manually on your host operating system by [following these instructions](https://docs.zephyrproject.org/latest/develop/getting_started/index.html). Be warned: the installation locations might affect the flow of this workshop, and you will likely spend some time correcting paths. Zephyr, by default, wants you to install all the RTOS source code and SDK toolchains inside your single, large project. This is an extremely bloated way to develop one-off, smaller projects. As a result, we'll be using something similar to their [T3: Forest topology directory structure](https://docs.zephyrproject.org/latest/develop/west/workspaces.html#t3-forest-topology).
@@ -101,9 +101,9 @@ To create a unified experience for this workshop, this tutorial demonstrates eve
 
 ✅ Before you start, install the following programs on your computer:
 
- * (Windows) [WSL 2](https://learn.microsoft.com/en-us/windows/wsl/install)
- * [Docker Desktop](https://www.docker.com/products/docker-desktop/)
- * [Python](https://www.python.org/downloads/)
+- (Windows) [WSL 2](https://learn.microsoft.com/en-us/windows/wsl/install)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+- [Python](https://www.python.org/downloads/)
 
 ✅ Open a terminal, navigate to this directory, and install the following dependencies:
 
@@ -189,14 +189,15 @@ You should be presented with a root shell prompt (`#`) in your terminal. Remembe
 Before we start driver development, let's make sure we can build the basic blinky demo.
 
 > **Important!** Take note of the two directories in your VS Code instance:
-> * ***/workspace*** is the shared directory between your host and container.
-> * ***/opt/toolchains/zephyr*** is the Zephyr RTOS source code. It is for reference only and should not be modified!
+>
+> - ***/workspace*** is the shared directory between your host and container.
+> - ***/opt/toolchains/zephyr*** is the Zephyr RTOS source code. It is for reference only and should not be modified!
 
 ✅ Open a terminal in the VS Code client and build the project. Note that I'm using the [ESP32-S3-DevKitC](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/hw-reference/esp32s3/user-guide-devkitc-1.html) as my target board. Feel free to change it to one of the [other ESP32 dev boards](https://docs.zephyrproject.org/latest/boards/index.html#vendor=espressif).
 
 In the VS Code editor in the Docker container:
 
-```
+```sh
 cd apps/blink
 west build -p always -b esp32s3_devkitc/esp32s3/procpu -- -DDTC_OVERLAY_FILE=boards/esp32s3_devkitc.overlay
 ```
@@ -212,7 +213,6 @@ The binary files will be in *workspace/apps/blink/build/zephyr*, which you can f
 ✅ Flash the binary to your board. For some ESP32 boards, you need to put it into bootloader by holding the *BOOTSEL* button and pressing the *RESET* button (or cycling power). Change `<PORT>` to the serial port for your ESP32 board (e.g. `/dev/ttyS0` for Linux, `/dev/tty.usbserial-1420` for macOS, `COM7` for Windows). You might also need to install a serial port driver, depending on the particular board.
 
 > **Important!** make sure to execute flashing and serial monitor programs from your **host OS** (not from within the Docker container)
-
 
 ```sh
 python -m esptool --port "<PORT>" --chip auto --baud 921600 --before default_reset --after hard_reset write_flash -u --flash_mode keep --flash_freq 40m --flash_size detect 0x0 workspace/apps/blink/build/zephyr/zephyr.bin
@@ -242,7 +242,7 @@ We are going to develop our device driver "out-of-tree," which means it will be 
 
 ✅ To start, create the following directory and file structure in the */workspace/modules/* directory. You can do this with the VS Code instance or using `mkdir` and `touch` in the terminal. Folders end with `/` and files do not. We're just creating a skeleton right now: the files can be empty.
 
-```
+```txt
 modules/
 ├── README.md
 └── mcp9808/
@@ -266,15 +266,15 @@ modules/
 
 Some notes about the files and folder structure:
 
- * We're keeping things separate: application code goes in *apps/* and driver code goes in *modules/*.
- * The *CMakeLists.txt* files tell the CMake build system where to find the code for our driver.
- * The *Kconfig* files create an entry in the Kconfig system that allows us to enable, disable, and configure our software components (i.e. the driver code).
- * The *mcp9808.c* and *mcp9808.h* files hold our actual device driver code.
- * The *microchip,mcp9808.yaml* file is our *Devicetree bindings* file. It is the glue that helps connect Devicetree settings (in DTS syntax) to our code (in C). It uses the [YAML syntax](https://docs.ansible.com/ansible/latest/reference_appendices/YAMLSyntax.html) and can end in *\*.yaml* or *\*.yml*. 
- * The *dts/bindings/sensor/* naming and structure matters. During the build process, Zephyr looks for bindings files (\*.yaml) recursively in *dts/bindings/* folders in its *modules*.
- * Speaking of modules, the *zephyr/module.yml* file formally declares this directory (*modules/mcp9808/*) as a Zephyr [module](https://docs.zephyrproject.org/latest/develop/modules.html) so it knows where to find the source, Kconfig, and bindings files. Once again, the folder and file name are important here: Zephyr looks for this particular file in this particular directory. It also uses the YAML syntax and must be named *module.yaml* or *module.yml*.
+- We're keeping things separate: application code goes in *apps/* and driver code goes in *modules/*.
+- The *CMakeLists.txt* files tell the CMake build system where to find the code for our driver.
+- The *Kconfig* files create an entry in the Kconfig system that allows us to enable, disable, and configure our software components (i.e. the driver code).
+- The *mcp9808.c* and *mcp9808.h* files hold our actual device driver code.
+- The *microchip,mcp9808.yaml* file is our *Devicetree bindings* file. It is the glue that helps connect Devicetree settings (in DTS syntax) to our code (in C). It uses the [YAML syntax](https://docs.ansible.com/ansible/latest/reference_appendices/YAMLSyntax.html) and can end in *\*.yaml* or *\*.yml*.
+- The *dts/bindings/sensor/* naming and structure matters. During the build process, Zephyr looks for bindings files (\*.yaml) recursively in *dts/bindings/* folders in its *modules*.
+- Speaking of modules, the *zephyr/module.yml* file formally declares this directory (*modules/mcp9808/*) as a Zephyr [module](https://docs.zephyrproject.org/latest/develop/modules.html) so it knows where to find the source, Kconfig, and bindings files. Once again, the folder and file name are important here: Zephyr looks for this particular file in this particular directory. It also uses the YAML syntax and must be named *module.yaml* or *module.yml*.
 
-> **Note**: The device driver used in this example is based on the existing *zephyr/drivers/sensor/jedec/jc42* driver, with the bindings file found in *zephyr\dts\bindings\sensor\jedec,jc-42.4-temp.yaml*. We drop interrupt/trigger support and pare it down to just the essentials to demonstrate how to create an *out-of-tree* driver module. 
+> **Note**: The device driver used in this example is based on the existing *zephyr/drivers/sensor/jedec/jc42* driver, with the bindings file found in *zephyr\dts\bindings\sensor\jedec,jc-42.4-temp.yaml*. We drop interrupt/trigger support and pare it down to just the essentials to demonstrate how to create an *out-of-tree* driver module.
 
 ## Driver Header
 
@@ -300,13 +300,13 @@ After setting up the directory structure, we're going to write our actual driver
 
 // Sensor data
 struct mcp9808_data {
-	uint16_t reg_val;
+    uint16_t reg_val;
 };
 
 // Configuration data
 struct mcp9808_config {
-	struct i2c_dt_spec i2c;
-	uint8_t resolution;
+    struct i2c_dt_spec i2c;
+    uint8_t resolution;
 };
 
 #endif /* ZEPHYR_DRIVERS_SENSOR_MICROCHIP_MCP9808_H_ */
@@ -346,78 +346,78 @@ LOG_MODULE_REGISTER(MCP9808, CONFIG_SENSOR_LOG_LEVEL);
 // Forward declarations
 
 static int mcp9808_reg_read(const struct device *dev,
-							uint8_t reg,
-							uint16_t *val);
+                            uint8_t reg,
+                            uint16_t *val);
 static int mcp9808_reg_write_8bit(const struct device *dev,
-								  uint8_t reg,
-								  uint8_t val);
+                                  uint8_t reg,
+                                  uint8_t val);
 static int mcp9808_init(const struct device *dev);
 static int mcp9808_sample_fetch(const struct device *dev,
-								enum sensor_channel chan);
+                                enum sensor_channel chan);
 static int mcp9808_channel_get(const struct device *dev,
-							   enum sensor_channel chan,
-							   struct sensor_value *val);
+                               enum sensor_channel chan,
+                               struct sensor_value *val);
 
 //------------------------------------------------------------------------------
 // Private functions
 
 // Read from a register (at address reg) on the device
 static int mcp9808_reg_read(const struct device *dev, 
-							uint8_t reg, 
-							uint16_t *val)
+                            uint8_t reg, 
+                            uint16_t *val)
 {
-	const struct mcp9808_config *cfg = dev->config;
+    const struct mcp9808_config *cfg = dev->config;
 
-	// Write the register address first then read from the I2C bus
-	int ret = i2c_write_read_dt(&cfg->i2c, &reg, sizeof(reg), val, sizeof(*val));
-	if (ret == 0) {
-		*val = sys_be16_to_cpu(*val);
-	}
+    // Write the register address first then read from the I2C bus
+    int ret = i2c_write_read_dt(&cfg->i2c, &reg, sizeof(reg), val, sizeof(*val));
+    if (ret == 0) {
+        *val = sys_be16_to_cpu(*val);
+    }
 
-	return ret;
+    return ret;
 }
 
 // Write to a register (at address reg) on the device
 static int mcp9808_reg_write_8bit(const struct device *dev, 
-								  uint8_t reg, 
-								  uint8_t val)
+                                  uint8_t reg, 
+                                  uint8_t val)
 {
-	const struct mcp9808_config *cfg = dev->config;
+    const struct mcp9808_config *cfg = dev->config;
 
-	// Construct 2-bute message (address, value)
-	uint8_t buf[2] = {
-		reg,
-		val,
-	};
+    // Construct 2-bute message (address, value)
+    uint8_t buf[2] = {
+        reg,
+        val,
+    };
 
-	// Perform write operation
-	return i2c_write_dt(&cfg->i2c, buf, sizeof(buf));
+    // Perform write operation
+    return i2c_write_dt(&cfg->i2c, buf, sizeof(buf));
 }
 
 // Initialize the MCP9808 (performed by kernel at boot)
 static int mcp9808_init(const struct device *dev)
 {
-	const struct mcp9808_config *cfg = dev->config;
-	int ret = 0;
+    const struct mcp9808_config *cfg = dev->config;
+    int ret = 0;
 
-	// Print to console
-	LOG_DBG("Initializing");
+    // Print to console
+    LOG_DBG("Initializing");
 
-	// Check the bus is ready and there is a software handle to the device
-	if (!device_is_ready(cfg->i2c.bus)) {
-		LOG_ERR("Bus device is not ready");
-		return -ENODEV;
-	}
+    // Check the bus is ready and there is a software handle to the device
+    if (!device_is_ready(cfg->i2c.bus)) {
+        LOG_ERR("Bus device is not ready");
+        return -ENODEV;
+    }
 
-	// Set temperature resolution (make sure we can write to the device)
-	ret = mcp9808_reg_write_8bit(dev, MCP9808_REG_RESOLUTION, cfg->resolution);
-	LOG_DBG("Setting resolution to index %d", cfg->resolution);
-	if (ret) {
-		LOG_ERR("Could not set the resolution of mcp9808 module");
-		return ret;
-	}
+    // Set temperature resolution (make sure we can write to the device)
+    ret = mcp9808_reg_write_8bit(dev, MCP9808_REG_RESOLUTION, cfg->resolution);
+    LOG_DBG("Setting resolution to index %d", cfg->resolution);
+    if (ret) {
+        LOG_ERR("Could not set the resolution of mcp9808 module");
+        return ret;
+    }
 
-	return ret;
+    return ret;
 }
 
 //------------------------------------------------------------------------------
@@ -426,82 +426,82 @@ static int mcp9808_init(const struct device *dev)
 // Read temperature value from the device and store it in the device data struct
 // Call this before calling mcp9808_channel_get()
 static int mcp9808_sample_fetch(const struct device *dev, 
-								enum sensor_channel chan)
+                                enum sensor_channel chan)
 {
-	struct mcp9808_data *data = dev->data;
+    struct mcp9808_data *data = dev->data;
 
-	// Check if the channel is supported
-	if ((chan != SENSOR_CHAN_ALL) && (chan != SENSOR_CHAN_AMBIENT_TEMP)) {
-		LOG_ERR("Unsupported channel: %d", chan);
-		return -ENOTSUP;
-	}
+    // Check if the channel is supported
+    if ((chan != SENSOR_CHAN_ALL) && (chan != SENSOR_CHAN_AMBIENT_TEMP)) {
+        LOG_ERR("Unsupported channel: %d", chan);
+        return -ENOTSUP;
+    }
 
-	// Perform the I2C read, store the data in the device data struct
-	return mcp9808_reg_read(dev, MCP9808_REG_TEMP_AMB, &data->reg_val);
+    // Perform the I2C read, store the data in the device data struct
+    return mcp9808_reg_read(dev, MCP9808_REG_TEMP_AMB, &data->reg_val);
 }
 
 // Get the temperature value stored in the device data struct
 // Make sure to call mcp9808_sample_fetch() to update the device data
 static int mcp9808_channel_get(const struct device *dev, 
-							   enum sensor_channel chan,
-			    			   struct sensor_value *val)
+                               enum sensor_channel chan,
+                               struct sensor_value *val)
 {
-	const struct mcp9808_data *data = dev->data;
+    const struct mcp9808_data *data = dev->data;
 
-	// Convert the 12-bit two's complement to a signed integer value
-	int temp = data->reg_val & MCP9808_TEMP_ABS_MASK;
-	if (data->reg_val & MCP9808_TEMP_SIGN_BIT) {
-		temp = -(1U + (temp ^ MCP9808_TEMP_ABS_MASK));
-	}
+    // Convert the 12-bit two's complement to a signed integer value
+    int temp = data->reg_val & MCP9808_TEMP_ABS_MASK;
+    if (data->reg_val & MCP9808_TEMP_SIGN_BIT) {
+        temp = -(1U + (temp ^ MCP9808_TEMP_ABS_MASK));
+    }
 
-	// Check if the channel is supported
-	if (chan != SENSOR_CHAN_AMBIENT_TEMP) {
-		LOG_ERR("Unsupported channel: %d", chan);
-		return -ENOTSUP;
-	}
+    // Check if the channel is supported
+    if (chan != SENSOR_CHAN_AMBIENT_TEMP) {
+        LOG_ERR("Unsupported channel: %d", chan);
+        return -ENOTSUP;
+    }
 
-	// Store the value as integer (val1) and millionths (val2)
-	val->val1 = temp / MCP9808_TEMP_SCALE_CEL;
-	temp -= val->val1 * MCP9808_TEMP_SCALE_CEL;
-	val->val2 = (temp * 1000000) / MCP9808_TEMP_SCALE_CEL;
+    // Store the value as integer (val1) and millionths (val2)
+    val->val1 = temp / MCP9808_TEMP_SCALE_CEL;
+temp -= val->val1 * MCP9808_TEMP_SCALE_CEL;
+    val->val2 = (temp * 1000000) / MCP9808_TEMP_SCALE_CEL;
 
-	return 0;
+    return 0;
 }
 
 //------------------------------------------------------------------------------
 // Devicetree handling - This is the magic that connects this driver source code
-// 	to the Devicetree so that you can use it in your application!
+// to the Devicetree so that you can use it in your application!
 
 // Define the public API functions for the driver
 static const struct sensor_driver_api mcp9808_api_funcs = {
-	.sample_fetch = mcp9808_sample_fetch,
-	.channel_get = mcp9808_channel_get,
+    .sample_fetch = mcp9808_sample_fetch,
+    .channel_get = mcp9808_channel_get,
 };
 
 // Expansion macro to define the driver instances
 // If inst is set to "42" by the Devicetree compiler, this macro creates code
 // with the unique id of "42" for the structs, e.g. mcp9808_data_42.
-#define MCP9808_DEFINE(inst)                                        		   \
-																			   \
-	/* Create an instance of the data struct */								   \
-	static struct mcp9808_data mcp9808_data_##inst;                 		   \
-                                                                    		   \
-	/* Create an instance of the config struct and populate with DT values */  \
-	static const struct mcp9808_config mcp9808_config_##inst = {			   \
-		.i2c = I2C_DT_SPEC_INST_GET(inst),                          		   \
-		.resolution = DT_INST_PROP(inst, resolution),               		   \
-	};        																   \
-                                                                    		   \
-	/* Create a "device" instance from a Devicetree node identifier and */	   \
-	/* registers the init function to run during boot. */					   \
-	SENSOR_DEVICE_DT_INST_DEFINE(inst, 										   \
-								 mcp9808_init, 								   \
-								 NULL, 										   \
-								 &mcp9808_data_##inst,						   \
-				     			 &mcp9808_config_##inst, 					   \
-								 POST_KERNEL,                       		   \
-				     			 CONFIG_SENSOR_INIT_PRIORITY, 				   \
-								 &mcp9808_api_funcs);						   \
+#define MCP9808_DEFINE(inst)                                                   \
+                                                                               \
+    /* Create an instance of the data struct */                                \
+    static struct mcp9808_data mcp9808_data_##inst;                            \
+                                                                               \
+    /* Create an instance of the config struct and populate with DT values */  \
+    static const struct mcp9808_config mcp9808_config_##inst = {               \
+        .i2c = I2C_DT_SPEC_INST_GET(inst),                                     \
+        .resolution = DT_INST_PROP(inst, resolution),                          \
+    };                                                                         \
+                                                                               \
+    /* Create a "device" instance from a Devicetree node identifier and */     \
+    /* registers the init function to run during boot. */                      \
+    SENSOR_DEVICE_DT_INST_DEFINE(inst,                                         \
+                                 mcp9808_init,                                 \
+                                 NULL,                                         \
+                                 &mcp9808_data_##inst,                         \
+                                 &mcp9808_config_##inst,                       \
+                                 POST_KERNEL,                                  \
+                                 CONFIG_SENSOR_INIT_PRIORITY,                  \
+                                 &mcp9808_api_funcs);                          \
 
 // The Devicetree build process calls this to create an instance of structs for 
 // each device (MCP9808) defined in the Devicetree Source (DTS)
@@ -555,8 +555,8 @@ Note that messages at and *below* the configured log level will be printed. For 
 
 ```c
 static int mcp9808_reg_read(const struct device *dev,
-							uint8_t reg,
-							uint16_t *val);
+                            uint8_t reg,
+                            uint16_t *val);
 ...
 ```
 
@@ -584,16 +584,16 @@ The *public functions* adhere to the [Zephyr Sensor API template](https://docs.z
 
 In particular, we will define the following public API functions:
 
- * `sample_fetch` - The sensor takes a reading for the given channel (e.g. temperature, humidity, acceleration X, acceleration Y, etc.) and stores it in the `device` struct's `data` field.
- * `channel_get` - Get the value of the desired channel that is currently stored in the `device->data` field.
+- `sample_fetch` - The sensor takes a reading for the given channel (e.g. temperature, humidity, acceleration X, acceleration Y, etc.) and stores it in the `device` struct's `data` field.
+- `channel_get` - Get the value of the desired channel that is currently stored in the `device->data` field.
 
 ### API Assignment
 
 ```c
 // Define the public API functions for the driver
 static const struct sensor_driver_api mcp9808_api_funcs = {
-	.sample_fetch = mcp9808_sample_fetch,
-	.channel_get = mcp9808_channel_get,
+    .sample_fetch = mcp9808_sample_fetch,
+    .channel_get = mcp9808_channel_get,
 };
 ```
 
@@ -602,27 +602,27 @@ After we've declared (and/or defined) our public-facing functions, we assign the
 ### Devicetree Expansion Macro
 
 ```c
-#define MCP9808_DEFINE(inst)                                        		   \
-																			   \
-	/* Create an instance of the data struct */								   \
-	static struct mcp9808_data mcp9808_data_##inst;                 		   \
-                                                                    		   \
-	/* Create an instance of the config struct and populate with DT values */  \
-	static const struct mcp9808_config mcp9808_config_##inst = {			   \
-		.i2c = I2C_DT_SPEC_INST_GET(inst),                          		   \
-		.resolution = DT_INST_PROP(inst, resolution),               		   \
-	};        																   \
-                                                                    		   \
-	/* Create a "device" instance from a Devicetree node identifier and */	   \
-	/* registers the init function to run during boot. */					   \
-	SENSOR_DEVICE_DT_INST_DEFINE(inst, 										   \
-								 mcp9808_init, 								   \
-								 NULL, 										   \
-								 &mcp9808_data_##inst,						   \
-				     			 &mcp9808_config_##inst, 					   \
-								 POST_KERNEL,                       		   \
-				     			 CONFIG_SENSOR_INIT_PRIORITY, 				   \
-								 &mcp9808_api_funcs);	
+#define MCP9808_DEFINE(inst)                                                   \
+                                                                               \
+    /* Create an instance of the data struct */                                \
+    static struct mcp9808_data mcp9808_data_##inst;                            \
+                                                                               \
+    /* Create an instance of the config struct and populate with DT values */  \
+    static const struct mcp9808_config mcp9808_config_##inst = {               \
+        .i2c = I2C_DT_SPEC_INST_GET(inst),                                     \
+        .resolution = DT_INST_PROP(inst, resolution),                          \
+    };                                                                         \
+                                                                               \
+    /* Create a "device" instance from a Devicetree node identifier and */     \
+    /* registers the init function to run during boot. */                      \
+    SENSOR_DEVICE_DT_INST_DEFINE(inst,                                         \
+                                 mcp9808_init,                                 \
+                                 NULL,                                         \
+                                 &mcp9808_data_##inst,                         \
+                                 &mcp9808_config_##inst,                       \
+                                 POST_KERNEL,                                  \
+                                 CONFIG_SENSOR_INIT_PRIORITY,                  \
+                                 &mcp9808_api_funcs);
 ```
 
 This is the magic that connects our code to the Devicetree. So long as the `DT_DRV_COMPAT` macro has been defined prior, the Zephyr build system generates instance-based C code. It relies heavily on [macro token concatenation](https://gcc.gnu.org/onlinedocs/cpp/Concatenation.html), also known as *token pasting*.
@@ -665,7 +665,7 @@ This `FOREACH` macro tells the preprocessor to generate structs/functions for ea
 
 We need to tell the build system where to find the source files. As Zephyr relies on *CMake*, that involves creating a *CMakeLists.txt* file in each of the folders leading up to the actual *.h* and *.c* files.
 
-> **Note**: Zephyr defines a number of extra macros and functions that extend/customize CMake. You can find them in the [zephyr/cmake/modules/extensions.cmake](https://github.com/zephyrproject-rtos/zephyr/blob/main/cmake/modules/extensions.cmake) file. 
+> **Note**: Zephyr defines a number of extra macros and functions that extend/customize CMake. You can find them in the [zephyr/cmake/modules/extensions.cmake](https://github.com/zephyrproject-rtos/zephyr/blob/main/cmake/modules/extensions.cmake) file.
 
 ✅ Copy the following to ***modules/mcp9808/drivers/mcp9808/CMakeLists.txt***:
 
@@ -707,12 +707,12 @@ We will define an "MCP9808" option in Kconfig that can be enabled to include the
 ```conf
 # Create a new option in menuconfig
 config MCP9808
-	bool "MCP9808 Temperature Sensor"
-	default n  		# Set the driver to be disabled by default
-	depends on I2C  # Make it dependent on I2C
-	help
-	  Enable driver for the MCP9808 temperature sensor. This driver
-	  depends on the I2C subsystem being enabled.
+    bool "MCP9808 Temperature Sensor"
+    default n       # Set the driver to be disabled by default
+    depends on I2C  # Make it dependent on I2C
+    help
+      Enable driver for the MCP9808 temperature sensor. This driver
+      depends on the I2C subsystem being enabled.
 ```
 
 This creates a new option in our Kconfig system with the symbol *MCP9808*. The second line defines this as a boolean (with =y or =n as the only options). It also sets the default to `n` (disabled) and makes it depend on the I2C system being enabled.
@@ -792,10 +792,10 @@ build:
 
 The first key-value pair specifies the `name` of the module: *mcp9808*. We then specify how the module should be built with the `build` section:
 
- * `cmake` - tells the Zephyr build system where to look for CMake files (relative to the module's root directory)
- * `kconfig` - path to the *Kconfig* file in the module's root directory
- * `settings` - additional settings that Zephyr should know about
-   * `dts_root` - Zephyr will look for a *dts/* directory at this location and search in there for additional Devicetree source (.dts) and bindings (.yaml, .yml) files
+- `cmake` - tells the Zephyr build system where to look for CMake files (relative to the module's root directory)
+- `kconfig` - path to the *Kconfig* file in the module's root directory
+- `settings` - additional settings that Zephyr should know about
+  - `dts_root` - Zephyr will look for a *dts/* directory at this location and search in there for additional Devicetree source (.dts) and bindings (.yaml, .yml) files
 
 You can read more about [Zephyr modules here](https://docs.zephyrproject.org/latest/develop/modules.html).
 
@@ -805,7 +805,7 @@ With our module constructed, we're ready to write a simple application to test o
 
 ✅ Create the following directory and file structure for our *read_temp* application in the */workspace/apps/* directory (*blink/* shown for reference):
 
-```
+```txt
 apps/
 ├── blink/
 │   └── ...
@@ -851,8 +851,8 @@ Finally, we name the project and tell CMake where to find our source code files.
 
 I recommend the following resources to learn more about CMake:
 
- * [CMake's official tutorials](https://cmake.org/cmake/help/latest/guide/tutorial/index.html)
- * [Zephyr Build System](https://docs.zephyrproject.org/latest/build/cmake/index.html)
+- [CMake's official tutorials](https://cmake.org/cmake/help/latest/guide/tutorial/index.html)
+- [Zephyr Build System](https://docs.zephyrproject.org/latest/build/cmake/index.html)
 
 ### prj.conf
 
@@ -869,11 +869,11 @@ CONFIG_LOG_DEFAULT_LEVEL=4
 
 As we saw earlier, Zephyr relies on the Kconfig system (borrowed from the [Linux Kconfig system](https://www.kernel.org/doc/html/v6.9/kbuild/kconfig-language.html)) to enable and disable various software components. Defining options, known as *symbols*, involves setting the symbol name (prefixed with `CONFIG_`) to one of the following value types:
 
- * *Boolean* - `y` for enabled and `n` for disabled
- * *Tristate* - `y`, `n`, or `m` for *loadable modules* (not used much in Zephyr, as modules are only included at build time)
- * *Integer* - Integer value (like our `LOG_DEFAULT_LEVEL`)
- * *Hex* - Similar to an integer but given in hexadecimal format (prefixed with `0x`)
- * *String* - Free-form text input to specify a file path, device name, etc.
+- *Boolean* - `y` for enabled and `n` for disabled
+- *Tristate* - `y`, `n`, or `m` for *loadable modules* (not used much in Zephyr, as modules are only included at build time)
+- *Integer* - Integer value (like our `LOG_DEFAULT_LEVEL`)
+- *Hex* - Similar to an integer but given in hexadecimal format (prefixed with `0x`)
+- *String* - Free-form text input to specify a file path, device name, etc.
 
 Knowing which options to set can be tricky. Zephyr comes with [two interactive Kconfig interfaces](https://docs.zephyrproject.org/latest/build/kconfig/menuconfig.html) to help. *menuconfig* is the classic, command-line style interface while *guiconfig* is meant for graphical interfaces. As we are not running a full, windowed OS on our container, let's try *menuconfig*.
 
@@ -895,10 +895,10 @@ You should be presented with a CLI-style graphical interface. Start a search by 
 
 ![Menuconfig search](.images/zephyr-kconfig-search.jpg)
 
- * *DT_HAS_MICROCHIP_MCP9808* - automatically generated by Zephyr to indicate if the device's module is found on the project's Devicetree. As we have not created our *.overlay* file yet for this project to enable the device, this is (as expected) set to `n`.
- * *MCP9808* - the actual driver module we created earlier. Make sure this is set to `y` (to match what we set in *prj.conf*)
- * *ZEPHYR_MCP9808_MODULE* - Zephyr generates this symbol based on our module name (defined in */modules/mcp9808/zephyr/module.yaml*). It should be enabled (`y`) by default, and we can't change it manually.
- * *menu "mcp9808 (/workspace/apps/read_temp/../../modules/mcp9808)"* - String containing "mcp9808" from our module's description
+- *DT_HAS_MICROCHIP_MCP9808* - automatically generated by Zephyr to indicate if the device's module is found on the project's Devicetree. As we have not created our *.overlay* file yet for this project to enable the device, this is (as expected) set to `n`.
+- *MCP9808* - the actual driver module we created earlier. Make sure this is set to `y` (to match what we set in *prj.conf*)
+- *ZEPHYR_MCP9808_MODULE* - Zephyr generates this symbol based on our module name (defined in */modules/mcp9808/zephyr/module.yaml*). It should be enabled (`y`) by default, and we can't change it manually.
+- *menu "mcp9808 (/workspace/apps/read_temp/../../modules/mcp9808)"* - String containing "mcp9808" from our module's description
 
 Use the arrow keys to highlight *MCP9808* and press enter. You should see our custom module entry. You can enable and disable it by pressing the spacebar (`[ ]` for disabled, `[*]` for enabled).
 
@@ -910,7 +910,7 @@ Type `?` to view the module info. Here, you can see all the Kconfig options and 
 
 Notice that our MCP9808 module depends on the I2C module. If you were to disable the I2C module, you would not be able to enable our module (you can't right now, as too many things depend on I2C).
 
-If you make any settings in menuconfig, you can save by pressing `s`. Note that menuconfig does not save changes in either the base Zephyr project (*/opt/toolchains/zephyr/*) or our *prj.conf* file. Rather, it saves them in *<APP_NAME>/build/zephyr/.config*. 
+If you make any settings in menuconfig, you can save by pressing `s`. Note that menuconfig does not save changes in either the base Zephyr project (*/opt/toolchains/zephyr/*) or our *prj.conf* file. Rather, it saves them in *<APP_NAME>/build/zephyr/.config*.
 
 Open *apps/read_temp/build/zephyr/.config*. You should see ALL of the Kconfig settings--everything pulled in from default Zephyr, our SOC, board, and *prj.conf*. Tracking down the location of each of these options can be tricky, as this file is compiled from dozens of various config files scattered throughout the Zephyr RTOS code, custom modules, and application settings. This is why we use a tool like *menuconfig*--it makes searching for and setting these options much easier.
 
@@ -939,30 +939,30 @@ Even though we enabled the software portion of our module, we still need to set 
 // Add custom pins to the node labeled "pinctrl"
 &pinctrl {
 
-	// Configure custom pin settings for I2C bus 0
+    // Configure custom pin settings for I2C bus 0
     i2c0_custom_pins: i2c0_custom_pins {
 
-		// Custom group name
+        // Custom group name
         group1 {
-            pinmux = <I2C0_SDA_GPIO9>, <I2C0_SCL_GPIO10>;	// SDA on GPIO9, SCL on GPIO10
-            bias-pull-up; 									// Enable pull-up resistors for both pins
-            drive-open-drain; 								// Required for I2C
-            output-high; 									// Start with lines high (inactive state)
+            pinmux = <I2C0_SDA_GPIO9>, <I2C0_SCL_GPIO10>;   // SDA on GPIO9, SCL on GPIO10
+            bias-pull-up;                                   // Enable pull-up resistors for both pins
+            drive-open-drain;                               // Required for I2C
+            output-high;                                    // Start with lines high (inactive state)
         };
     };
 };
 
 // Enable I2C0 and add MCP9808 sensor
 &i2c0 {
-    pinctrl-0 = <&i2c0_custom_pins>; 						// Use the custom pin configuration
-    status = "okay"; 										// Enable I2C0 interface
+    pinctrl-0 = <&i2c0_custom_pins>;                        // Use the custom pin configuration
+    status = "okay";                                        // Enable I2C0 interface
 
-	// Label: name of our device node
+    // Label: name of our device node
     mcp9808_18_i2c0: mcp9808@18 {
-        compatible = "microchip,mcp9808"; 					// Specify device bindings/driver
-        reg = <0x18>; 										// I2C address of the MCP9808
-        status = "okay"; 									// Enable the MCP9808 sensor
-        resolution = <3>; 									// Set the resolution
+        compatible = "microchip,mcp9808";                   // Specify device bindings/driver
+        reg = <0x18>;                                       // I2C address of the MCP9808
+        status = "okay";                                    // Enable the MCP9808 sensor
+        resolution = <3>;                                   // Set the resolution
     };
 };
 ```
@@ -975,7 +975,7 @@ Zephyr defines [aliases and chosen nodes](https://zephyr-docs.listenai.com/guide
 
 We then assign pins to a pin control group that we plan to use for our I2C bus. The `&` symbol says to access the node with the given label (e.g. `pinctrl`). This node is defined elsewhere for our board, and we just want to modify it.
 
-We create a node (with the syntax `label: node_name`) to group our I2C pins. In there, we define a custom group to configure our pins. We use the pin control names defined in *zephyr/include/zephyr/dt-bindings/pinctrl/esp32s3-pinctrl.h*. This is how the ESP32 assigns functions to pins in Zephyr (e.g. using pins for I2C or UART rather than basic GPIO). 
+We create a node (with the syntax `label: node_name`) to group our I2C pins. In there, we define a custom group to configure our pins. We use the pin control names defined in *zephyr/include/zephyr/dt-bindings/pinctrl/esp32s3-pinctrl.h*. This is how the ESP32 assigns functions to pins in Zephyr (e.g. using pins for I2C or UART rather than basic GPIO).
 
 The `&i2c0` is the label for our I2C bus 0 node on the Devicetree. The actual path is `/soc/i2c@60013000`, which denotes an I2C controller at memory address 0x60013000. This node is set by the SOC configuration. The label `i2c0` is easier to use and makes our code more portable to other processors.
 
@@ -983,10 +983,10 @@ In this node, we overwrite the `pinctrl-0` property with our new custom pin conf
 
 We then create a subnode with the name `mcp9808@18`. The `@18` is a *unit address*--it is optional, but it can help readers understand how a device is addressed on a bus. In this node, we define several *properties*:
 
- * `compatible` - This required string tells Zephyr where to look for the related bindings and driver files
- * `reg` - Required address of the device on the bus (our MCP9808's default I2C bus address is 0x18)
- * `status` - Required to enable (`"okay"`) or disable (`"disabled"`) the device
- * `resolution` - The custom property we defined in our driver to set the temperature resolution. This value is ultimately passed to the instanced code of our driver, which is then sent to the RESOLUTION register in the *init* function at boot time.
+- `compatible` - This required string tells Zephyr where to look for the related bindings and driver files
+- `reg` - Required address of the device on the bus (our MCP9808's default I2C bus address is 0x18)
+- `status` - Required to enable (`"okay"`) or disable (`"disabled"`) the device
+- `resolution` - The custom property we defined in our driver to set the temperature resolution. This value is ultimately passed to the instanced code of our driver, which is then sent to the RESOLUTION register in the *init* function at boot time.
 
 Even though we do not have any application code, you can actually build your project:
 
@@ -1006,10 +1006,10 @@ During the build process, Zephyr creates C macros for all of these device nodes 
 
 The macro naming scheme is based on navigating the Devicetree:
 
- * `DT` - Devicetree
- * `N` - node
- * `S` - slash
- * `P` - property
+- `DT` - Devicetree
+- `N` - node
+- `S` - slash
+- `P` - property
 
 From this, we can figure out the generated macro for our *resolution* property, which is found at `/soc/i2c@60013000/mcp9808@18{resolution=3}`. This would become `DT_N_S_soc_S_i2c_60013000_S_mcp9808_18_P_resolution` (`@` is not allowed in macro symbols, so it becomes an underscore `_`). Sure enough, if you search for that macro, you'll find it set to `3`.
 
@@ -1033,20 +1033,20 @@ Finally, after all that configuration, we get to write our application code!
 
 int main(void)
 {
-	const struct device *const mcp = DEVICE_DT_GET(DT_ALIAS(my_mcp9808));
-	int ret;
+    const struct device *const mcp = DEVICE_DT_GET(DT_ALIAS(my_mcp9808));
+    int ret;
 
     // Check if the MCP9808 is found
-	if (mcp == NULL) {
-		printf("MCP9808 not found.\n");
-		return 0;
-	}
+    if (mcp == NULL) {
+        printf("MCP9808 not found.\n");
+        return 0;
+    }
 
     // Check if the MCP9808 has been initialized (init function called)
-	if (!device_is_ready(mcp)) {
-		printf("Device %s is not ready.\n", mcp->name);
-		return 0;
-	}
+    if (!device_is_ready(mcp)) {
+        printf("Device %s is not ready.\n", mcp->name);
+        return 0;
+    }
 
     // Loop
     while (1) 
@@ -1099,12 +1099,12 @@ The *sensor* interface declares `sensor_sample_fetch()` and `sensor_channel_get(
 The basic pattern for working with sensors is to first *fetch* the sample, which causes the sensor to take a reading before storing the result in an internal variable (`dev->data`). You then *get* the channel information, which returns the data stored in `dev->data` for the specified channel (only *ambient tamperature* in our case).
 
 Finally, we print the value and wait 1 second before repeating.
- 
+
 ## Build and Flash
 
 ✅ In the VS Code client, go to the *read_temp* application directory and build the project:
 
-```
+```sh
 cd apps/read_temp
 west build -p always -b esp32s3_devkitc/esp32s3/procpu -- -DDTC_OVERLAY_FILE=boards/esp32s3_devkitc.overlay
 ```
@@ -1116,7 +1116,6 @@ Pay attention to any errors you see.
 ✅ Flash the binary to your board.
 
 > **Important!** make sure to execute flashing and serial monitor programs from your **host OS** (not from within the Docker container)
-
 
 ```sh
 python -m esptool --port "<PORT>" --chip auto --baud 921600 --before default_reset --after hard_reset write_flash -u --flash_mode keep --flash_freq 40m --flash_size detect 0x0 workspace/apps/read_temp/build/zephyr/zephyr.bin
@@ -1140,18 +1139,18 @@ If you'd like to challenge yourself, try combining the *blink* and *read_temp* e
 
 This tutorial provided a wide overview (with example code) on how to create a device driver in Zephyr. There is a LOT going on, and it can be overwhelming. As a result, I highly recommend starting with existing drivers found in the Zephyr source code and diving deeper into the device driver model. Here are some additional resources I recommend to help you grapple device drivers:
 
- * [Zephyr Official Documentation: Device Driver Model](https://docs.zephyrproject.org/latest/kernel/drivers/index.html)
- * [Zephyr Official Documentation: Build System (CMake)](https://docs.zephyrproject.org/latest/build/cmake/index.html)
- * [Zephyr Official Documentation: Devicetree Bindings](https://docs.zephyrproject.org/latest/build/dts/bindings.html)
- * [Martin Lampacher's Memfault Series on the Zephyr Devicetree](https://interrupt.memfault.com/authors/lampacher/)
- * [Video: Mastering Zephyr Driver Development by Gerard Marull Paretas](https://www.youtube.com/watch?v=o-f2qCd2AXo)
+- [Zephyr Official Documentation: Device Driver Model](https://docs.zephyrproject.org/latest/kernel/drivers/index.html)
+- [Zephyr Official Documentation: Build System (CMake)](https://docs.zephyrproject.org/latest/build/cmake/index.html)
+- [Zephyr Official Documentation: Devicetree Bindings](https://docs.zephyrproject.org/latest/build/dts/bindings.html)
+- [Martin Lampacher's Memfault Series on the Zephyr Devicetree](https://interrupt.memfault.com/authors/lampacher/)
+- [Video: Mastering Zephyr Driver Development by Gerard Marull Paretas](https://www.youtube.com/watch?v=o-f2qCd2AXo)
 
 While we created an *out-of-tree* module, you could submit your device driver code to the main Zephyr RTOS repository. You'll want to follow all of the [contribution guidelines](https://docs.zephyrproject.org/latest/contribute/guidelines.html), including adding any necessary samples, tests, and documentation.
 
 ## Troubleshooting
 
- * If you see an error like `could not find build.ninja` during the build process, try deleting the *build/* folder and rebuilding the project. The *build/* folder sometimes gets corrupted if the build process is interrupted or stops partway through.
- * If you get a `Permission denied` or `Port doesn't exist` error when flashing from a Linux host, you likely need to add your user to the *dialout* group with the following command: `sudo usermod -a -G dialout $USER`. Log out and log back in (or restart).
+- If you see an error like `could not find build.ninja` during the build process, try deleting the *build/* folder and rebuilding the project. The *build/* folder sometimes gets corrupted if the build process is interrupted or stops partway through.
+- If you get a `Permission denied` or `Port doesn't exist` error when flashing from a Linux host, you likely need to add your user to the *dialout* group with the following command: `sudo usermod -a -G dialout $USER`. Log out and log back in (or restart).
 
 ## License
 
