@@ -159,7 +159,13 @@ docker run --rm -it -p 8800:8800 -v "$(pwd)"/workspace:/workspace -w /workspace 
 Windows (PowerShell):
 
 ```bat
-docker run --rm -it -p 8800:8800 -v "${PWD}\workspace:/workspace" -w /workspace env-zephyr-espressif
+docker run --rm -it -p 8800:8800 -v "${PWD}\workspace":/workspace -w /workspace env-zephyr-espressif
+```
+
+Windows (cmd):
+
+```bat
+docker run --rm -it -p 8800:8800 -v "%cd%\workspace":/workspace -w /workspace env-zephyr-espressif
 ```
 
 Leave that terminal window open, as it will act as our server. Open a browser on your host OS (verified working on Chrome) and navigate to [localhost:8800](http://localhost:8800/). It should connect to the container's server, and you should be presented with a VS Code instance.
@@ -171,16 +177,25 @@ If you don't want to use the VS Code server, your other option is to run an inte
 Linux/macOS:
 
 ```sh
-cd workshop-zephyr-device-driver/
+cd zephyr-training-supercon/
 docker run --rm -it -v "$(pwd)"/workspace:/workspace -w /workspace --entrypoint /bin/bash env-zephyr-espressif
 ```
 
-Windows:
+Windows (PowerShell):
 
 ```bat
-cd workshop-zephyr-device-driver/
+cd zephyr-training-supercon/
+docker run --rm -it -v "${PWD}\workspace":/workspace -w /workspace --entrypoint /bin/bash env-zephyr-espressif
+```
+
+Windows (cmd):
+
+```bat
+cd zephyr-training-supercon/
 docker run --rm -it -v "%cd%\workspace":/workspace -w /workspace --entrypoint /bin/bash env-zephyr-espressif
 ```
+
+Or use the Containers extension in VS Code and attach a shell to the running container.
 
 You should be presented with a root shell prompt (`#`) in your terminal. Remember that the */workspace/* directory is shared between your host and container, so any changes to files there are reflected on both systems. You can edit files locally (with e.g. your own local VS Code) or in the container (e.g. `mcedit /workspace/apps/blink/src/main.c`).
 
@@ -523,7 +538,7 @@ We define the *compatible* name as `microchip_mcp9808` using the `DT_DRV_COMPAT`
 
 You can create non-instance driver code, but we'll rely on [Zephyr's instance-based driver macros](https://docs.zephyrproject.org/latest/build/dts/howtos.html#option-1-create-devices-using-instance-numbers) to help us handle multiple I2C devices on the same bus. To use them, you must define `DT_DRV_COMPAT` before calling the instance expansion macros (found at the bottom of the code). During the build process, Zephyr looks for *compatible* symbols in the Devicetree source (DTS) files that match the *compatible* symbols in both the *bindings* files (which we'll explore later) and in the driver source code.
 
-Note that *compatible* is almost always given as `vender,device` as a standard style in Devicetree lingo. As C macro symbols do not work with commas, the comma is converted to an underscore `_` when the build system is looking for matching source code files. In other words, if you use `compatible = "microchip,mcp9808";` in your Devicetree source, you must use `microchip_mcp9808` to define the matching driver source code macro.
+Note that *compatible* is almost always given as `vendor,device` as a standard style in Devicetree lingo. As C macro symbols do not work with commas, the comma is converted to an underscore `_` when the build system is looking for matching source code files. In other words, if you use `compatible = "microchip,mcp9808";` in your Devicetree source, you must use `microchip_mcp9808` to define the matching driver source code macro.
 
 ### Logging
 
