@@ -5,6 +5,8 @@ description: Microchip MCP9808 temperature sensor
 # DT_DRV_COMPAT macro in the driver source code
 compatible: "microchip,mcp9808"
 
+on-bus: i2c
+
 # Includes common definitions from other bindings files
 #  - sensor-device.yaml - common sensor properties
 #  - i2c-device.yaml - common I2C communication properties
